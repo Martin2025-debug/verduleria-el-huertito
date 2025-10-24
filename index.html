@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verduleria El Huertito</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="assets/css/styles.css" />
+
+  <!-- JS con defer (se ejecuta cuando el DOM está listo) -->
+  <script src="./assets/js/script.js"></script>
+</head> 
+
+<body>
+  <header>
+    <h1>Verduleria El Huertito</h1>
+    <nav>
+      <ul>
+        <li><a href="#inicio">inicio</a></li>
+        <li><a href="#catalogo">catalogo</a></li>
+        <li><a href="#carrito">carrito <span id="cart-count">0</span></a></li>
+        <li><a href="#contacto">contacto</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="inicio">
+    <section>
+      <h2>Bienvenido a nuestra verduleria</h2>
+      <p>Frutas y verduras frescas todos los dias.</p>
+    </section>
+  </main>
+
+  <section id="catalogo" class="catalogo">
+    <h2>Catalogo de productos</h2>
+
+    <article class="producto">
+      <img src="./assets/img/manzana.jpg" alt="Manzanas rojas frescas">
+      <h3>Manzanas</h3>
+      <p>$1200 / kg</p>
+      <button type="button" class="btn-add" data-name="Manzanas" data-price="1200">Agregar al carrito</button>
+    </article>
+
+    <article class="producto">
+      <img src="./assets/img/bananas.jpg" alt="Bananas frescas">
+      <h3>Bananas</h3>
+      <p>$900 / kg</p>
+      <button type="button" class="btn-add" data-name="Bananas" data-price="900">Agregar al carrito</button>
+    </article>
+
+    <article class="producto">
+      <img src="./assets/img/tomate.jpg" alt="Tomates frescos">
+      <h3>Tomates</h3>
+      <p>$1100 / kg</p>
+      <button type="button" class="btn-add" data-name="Tomates" data-price="1100">Agregar al carrito</button>
+    </article>
+  </section>
+
+  <section id="carrito">
+    <h2>Tu carrito</h2>
+    <div id="carrito-vacio">Aún no has agregado productos.</div>
+
+    
+
+    <table id="tabla-carrito" style="width:100%; display:none">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Precio</th>
+          <th>Cantidad</th>
+          <th>Subtotal</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="carrito-body"></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" style="text-align:right; font-weight:600;">Total:</td>
+          <td id="carrito-total">$0</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <p><a href="#contacto">Continuar al formulario »</a></p>
+  </section>
+
+  <section id="contacto">
+    <h2>Finalizar pedido</h2>
+
+    <form id="form-contacto" novalidate>
+      <label for="nombre">Nombre</label><br>
+      <input id="nombre" name="nombre" type="text" placeholder="Tu nombre" required minlength="3"><br><br>
+
+      <label for="email">Correo electronico</label><br>
+      <input id="email" name="email" type="email" placeholder="ejemplo@correo.com" required><br><br>
+
+      <h3>Resumen de tu carrito</h3>
+      <div style="display:flex; gap:12px; align-items:center; margin:8px 0;">
+        <button id="btn-vaciar" type="button">🗑️ Vaciar carrito</button>
+      </div>
+      <ul id="lista-carrito"></ul>
+
+  <label for="mensaje">Notas adicionales</label><br>
+  <textarea id="mensaje" name="mensaje" rows="4" placeholder="¿Algo que debamos saber?" minlength="10"></textarea><br>
+
+      <button type="submit">Enviar pedido</button>
+    </form>
+
+  <!-- Área viva para mensajes del formulario. Anunciada por lectores de pantalla -->
+  <div id="msg-form" role="status" aria-live="polite" aria-atomic="true"></div>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Verduleria El Huertito</p>
+  </footer>
+
+
+
+
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // si el externo NO se cargó, aplicamos fallback
+  if (window.__huertito_loaded) return;
+  console.warn('[Huertito] script externo no cargó. Usando FALLBACK inline.');
+
+  let carrito = JSON.parse(localStorage.getItem('carrito') || '[]');
+  const cartCount = document.getElementById('cart-count');
+
+  const guardar = () => localStorage.setItem('carrito', JSON.stringify(carrito));
+  const actualizar = () => {
+    const total = carrito.reduce((a, it) => a + (Number(it.qty) || 0), 0);
+    if (cartCount) cartCount.textContent = total;
+  };
+  const agregar = (name, price) => {
+    const p = Number(price) || 0;
+    const f = carrito.find(i => i.name === name);
+    if (f) f.qty += 1; else carrito.push({ name, price: p, qty: 1 });
+    guardar(); actualizar();
+  };
+
+  document.querySelectorAll('.btn-add').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const name  = (btn.dataset.name || '').trim();
+      const price = btn.dataset.price;
+      if (!name) return;
+      agregar(name, price);
+    });
+  });
+
+  actualizar();
+});
+</script>
+
+
+
+
+
+
+
+</body>
+</html>
